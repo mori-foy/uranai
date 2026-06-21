@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { selfYear, selfMonth, selfDay, selfTime, selfBirthplace, selfGender, partnerName, partnerYear, partnerMonth, partnerDay, partnerTime, partnerGender } = await req.json();
+    const { selfName, selfYear, selfMonth, selfDay, selfTime, selfBirthplace, selfGender, partnerName, partnerYear, partnerMonth, partnerDay, partnerTime, partnerGender } = await req.json();
 
     if (!selfYear || !selfMonth || !selfDay || !selfGender || !partnerYear || !partnerMonth || !partnerDay || !partnerGender) {
       return NextResponse.json({ error: "入力項目が不足しています。" }, { status: 400 });
@@ -18,18 +18,19 @@ export async function POST(req: NextRequest) {
     const partnerTimeStr = partnerTime || "不明";
     const selfBirthplaceStr = selfBirthplace || "不明";
 
+    const selfLabel = selfName ? `${selfName}さん` : "依頼者";
     const partnerLabel = partnerName ? `${partnerName}さん` : "相手";
-    const prompt = `以下を分析してください：
-（自分の情報：生年月日${selfYear}年${selfMonth}月${selfDay}日、出生時刻${selfTimeStr}、出身地${selfBirthplaceStr}、性別${selfGender}）
-（相手の情報：名前${partnerLabel}、生年月日${partnerYear}年${partnerMonth}月${partnerDay}日、出生時刻${partnerTimeStr}、性別${partnerGender}）
+    const prompt = `以下の二人の四柱推命の相性を分析してください。
+回答中で依頼者を指す際は必ず「${selfLabel}」、相手を指す際は必ず「${partnerLabel}」と呼ぶこと。「あなた」は絶対に使わないこと。
 
-回答中で相手を指す際は「${partnerLabel}」と呼ぶこと。
+（${selfLabel}の情報：生年月日${selfYear}年${selfMonth}月${selfDay}日、出生時刻${selfTimeStr}、出身地${selfBirthplaceStr}、性別${selfGender}）
+（${partnerLabel}の情報：生年月日${partnerYear}年${partnerMonth}月${partnerDay}日、出生時刻${partnerTimeStr}、性別${partnerGender}）
 
-1. 二人の性格の相性（合う部分・ぶつかりやすい部分）
-2. 恋愛・結婚の相性スコア（100点満点で）
-3. 関係を長続きさせるためのアドバイス
-4. 一緒に取り組むと成功しやすいこと
-5. 注意すべき時期やタイミング
+1. ${selfLabel}と${partnerLabel}の性格の相性（合う部分・ぶつかりやすい部分）
+2. ${selfLabel}と${partnerLabel}の恋愛・結婚の相性スコア（100点満点で）
+3. ${selfLabel}と${partnerLabel}が関係を長続きさせるためのアドバイス
+4. ${selfLabel}と${partnerLabel}が一緒に取り組むと成功しやすいこと
+5. ${selfLabel}と${partnerLabel}が注意すべき時期やタイミング
 
 回答は以下のJSON形式で出力してください（マークダウンの\`\`\`は不要、JSONのみ出力）：
 {

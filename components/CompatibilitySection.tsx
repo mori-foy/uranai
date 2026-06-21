@@ -44,6 +44,7 @@ export default function CompatibilitySection({ selfInput, catchphrase }: Props) 
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          selfName: selfInput.name,
           selfYear: selfInput.year,
           selfMonth: selfInput.month,
           selfDay: selfInput.day,
