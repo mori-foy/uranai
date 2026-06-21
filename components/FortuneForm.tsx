@@ -57,7 +57,7 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
       {/* 生年月日 */}
       <div>
         <label className={labelClass}>
-          生年月日（新暦）<span className="text-red-400 normal-case"> *</span>
+          生年月日（西暦）<span className="text-red-400 normal-case"> *</span>
         </label>
         <div className="grid grid-cols-3 gap-2">
           {[
