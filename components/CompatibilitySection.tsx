@@ -182,7 +182,15 @@ export default function CompatibilitySection({ selfInput, compatibilityHeading }
       {/* 結果 */}
       {result && !loading && (
         <div className="mt-8 space-y-3 fade-in">
-          <h3 className="text-center text-violet-300 font-bold text-base mb-4">相性診断結果</h3>
+          <h3 className="text-center font-bold text-lg mb-4"
+            style={{
+              background: "linear-gradient(135deg, #c4b5fd 0%, #818cf8 50%, #a78bfa 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}
+          >
+            {selfInput.name} さんと {partnerName} さんの相性
+          </h3>
           {result.map((item) => (
             <div key={item.number} className="rounded-xl p-4 border border-violet-400/20 bg-violet-400/5 backdrop-blur">
               <p className="text-violet-300 font-semibold text-xs mb-2">
