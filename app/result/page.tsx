@@ -99,10 +99,6 @@ function ResultContent() {
 
   const handleReveal = () => {
     setRevealed(true);
-    setTimeout(
-      () => compatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      600
-    );
   };
 
   const displayProgress = done ? 100 : progress;
