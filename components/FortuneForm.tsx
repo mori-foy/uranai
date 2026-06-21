@@ -77,13 +77,37 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
           出生時刻
           <span className="ml-2 text-slate-500 font-normal normal-case text-xs">（任意）</span>
         </label>
-        <div className="overflow-hidden">
-          <input
-            type="time"
-            value={input.time}
-            onChange={(e) => update("time", e.target.value)}
+        <div className="grid grid-cols-2 gap-2">
+          <select
+            value={input.time ? input.time.split(":")[0] : ""}
+            onChange={(e) => {
+              const min = input.time ? input.time.split(":")[1] ?? "00" : "00";
+              update("time", e.target.value ? `${e.target.value}:${min}` : "");
+            }}
             className={fieldClass}
-          />
+          >
+            <option value="">時</option>
+            {Array.from({ length: 24 }, (_, i) => i).map((h) => (
+              <option key={h} value={String(h).padStart(2, "0")}>
+                {String(h).padStart(2, "0")}時
+              </option>
+            ))}
+          </select>
+          <select
+            value={input.time ? input.time.split(":")[1] ?? "" : ""}
+            onChange={(e) => {
+              const hour = input.time ? input.time.split(":")[0] ?? "00" : "00";
+              update("time", e.target.value ? `${hour}:${e.target.value}` : "");
+            }}
+            className={fieldClass}
+          >
+            <option value="">分</option>
+            {Array.from({ length: 12 }, (_, i) => i * 5).map((m) => (
+              <option key={m} value={String(m).padStart(2, "0")}>
+                {String(m).padStart(2, "0")}分
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
