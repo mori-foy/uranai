@@ -4,17 +4,21 @@ import { SHARE_HASHTAG } from "@/lib/constants";
 
 interface Props {
   userName: string;
+  catchphrase?: string;
 }
 
-export default function ShareButtons({ userName }: Props) {
-  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-  const shareText = `${userName}さんの四柱推命診断結果 ${SHARE_HASHTAG}`;
+export default function ShareButtons({ userName, catchphrase }: Props) {
+  const siteUrl = typeof window !== "undefined" ? window.location.origin : "";
 
-  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
-  const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+  const shareText = catchphrase
+    ? `四柱推命AI「uranAI」で診断してみたら、「${catchphrase}」という結果が出た！\nあなたも自分の命式を診断してみて✨ ${SHARE_HASHTAG}`
+    : `${userName}さんの四柱推命診断結果 ${SHARE_HASHTAG}`;
+
+  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(siteUrl)}`;
+  const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(siteUrl)}&text=${encodeURIComponent(shareText)}`;
 
   const copyInstagram = () => {
-    navigator.clipboard.writeText(`${shareText}\n${shareUrl}`).then(() => {
+    navigator.clipboard.writeText(`${shareText}\n${siteUrl}`).then(() => {
       alert("テキストをコピーしました！Instagramアプリを開いてペーストしてください。");
     });
   };

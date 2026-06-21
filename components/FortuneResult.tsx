@@ -10,6 +10,7 @@ interface Props {
   userName: string;
   revealed: boolean;
   onReveal: () => void;
+  catchphrase?: string;
 }
 
 const FREE_ITEMS = 3;
@@ -53,7 +54,7 @@ function ItemCard({ item, s, blurred = false }: {
   );
 }
 
-export default function FortuneResult({ items, userName, revealed, onReveal }: Props) {
+export default function FortuneResult({ items, userName, revealed, onReveal, catchphrase }: Props) {
 
   const freeItems = items.filter((it) => it.number <= FREE_ITEMS);
   const lockedItems = items.filter((it) => it.number > FREE_ITEMS);
@@ -106,7 +107,7 @@ export default function FortuneResult({ items, userName, revealed, onReveal }: P
             );
           })}
           <div className="fade-in pt-4 border-t border-white/10">
-            <ShareButtons userName={userName} />
+            <ShareButtons userName={userName} catchphrase={catchphrase} />
           </div>
         </div>
       ) : (

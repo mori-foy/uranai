@@ -187,6 +187,7 @@ function ResultContent() {
                   userName={input.name}
                   revealed={revealed}
                   onReveal={handleReveal}
+                  catchphrase={summary?.catchphrase}
                 />
               </div>
             </>
