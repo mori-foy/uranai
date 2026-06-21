@@ -76,7 +76,8 @@ export default function CompatibilitySection({ selfInput, compatibilityHeading }
     <section>
       {/* 見出し */}
       <div className="text-center mb-8">
-        <p className="text-violet-400 text-xs tracking-widest uppercase mb-3">Compatibility</p>
+        <p className="text-violet-400 text-xs tracking-widest uppercase mb-2">Compatibility</p>
+        <h2 className="text-2xl font-bold text-white mb-3">相性診断</h2>
         <h2
           className="text-lg font-bold leading-snug"
           style={{
