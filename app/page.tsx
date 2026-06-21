@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import FortuneForm from "@/components/FortuneForm";
 import FortuneResult from "@/components/FortuneResult";
@@ -16,15 +16,56 @@ const EMPTY_INPUT: UserInput = {
   gender: "",
 };
 
+const STEPS = [
+  "八字・大運を算出中…",
+  "五行のバランスを分析中…",
+  "恋愛運・仕事運を読み解き中…",
+  "性格・才能を鑑定中…",
+  "総合的なアドバイスを生成中…",
+];
+
+function useProgress(active: boolean) {
+  const [progress, setProgress] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
+  const rafRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!active) {
+      setProgress(0);
+      setStepIndex(0);
+      return;
+    }
+
+    let current = 0;
+    const tick = () => {
+      // 95%まで徐々に減速しながら進む
+      const remaining = 95 - current;
+      const increment = Math.max(0.3, remaining * 0.025);
+      current = Math.min(95, current + increment);
+      setProgress(Math.floor(current));
+      setStepIndex(Math.floor((current / 95) * (STEPS.length - 1)));
+      rafRef.current = setTimeout(tick, 120);
+    };
+
+    rafRef.current = setTimeout(tick, 120);
+    return () => { if (rafRef.current) clearTimeout(rafRef.current); };
+  }, [active]);
+
+  return { progress, stepIndex };
+}
+
 export default function Home() {
   const [input, setInput] = useState<UserInput>(EMPTY_INPUT);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<FortuneItem[] | null>(null);
   const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
+  const { progress, stepIndex } = useProgress(loading);
 
   const handleSubmit = async () => {
     setLoading(true);
+    setDone(false);
     setError("");
     setResult(null);
 
@@ -38,19 +79,24 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "エラーが発生しました。");
+        setLoading(false);
       } else {
+        // 100%にしてから結果表示
+        setDone(true);
+        setLoading(false);
         setResult(data.items);
         setTimeout(
           () => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-          100
+          300
         );
       }
     } catch {
       setError("通信エラーが発生しました。もう一度お試しください。");
-    } finally {
       setLoading(false);
     }
   };
+
+  const displayProgress = done ? 100 : progress;
 
   return (
     <>
@@ -74,7 +120,6 @@ export default function Home() {
             23項目にわたって詳しく分析します
           </p>
 
-          {/* 区切り線 */}
           <div className="mt-8 flex items-center justify-center gap-3">
             <div className="h-px w-16 bg-gradient-to-r from-transparent to-violet-500/50" />
             <div className="w-1.5 h-1.5 rounded-full bg-violet-400" />
@@ -105,13 +150,42 @@ export default function Home() {
 
         {/* Loading */}
         {loading && (
-          <section className="max-w-lg mx-auto px-4 pb-10 space-y-3">
-            <p className="text-center text-violet-300 text-sm mb-4 animate-pulse">
-              AIが命式を分析中です。しばらくお待ちください…
-            </p>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-24 rounded-xl shimmer opacity-60" />
-            ))}
+          <section className="max-w-lg mx-auto px-4 pb-10">
+            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50 space-y-5">
+              {/* パーセント */}
+              <div className="flex items-end justify-between">
+                <p className="text-violet-300 text-sm">{STEPS[stepIndex]}</p>
+                <span
+                  className="text-3xl font-bold tabular-nums"
+                  style={{
+                    background: "linear-gradient(135deg, #a78bfa, #818cf8)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                  }}
+                >
+                  {displayProgress}%
+                </span>
+              </div>
+
+              {/* バー */}
+              <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-200"
+                  style={{
+                    width: `${displayProgress}%`,
+                    background: "linear-gradient(90deg, #7c3aed, #6366f1, #a78bfa)",
+                    boxShadow: "0 0 12px rgba(139,92,246,0.7)",
+                  }}
+                />
+              </div>
+
+              {/* スケルトン */}
+              <div className="space-y-3 pt-2">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="h-20 rounded-xl shimmer opacity-50" />
+                ))}
+              </div>
+            </div>
           </section>
         )}
 
