@@ -157,7 +157,7 @@ export default function FortuneResult({ items, userName, revealed, onReveal }: P
                   boxShadow: "0 0 40px rgba(124,58,237,0.5), 0 0 80px rgba(79,70,229,0.2)",
                 }}
               >
-                <span className="relative z-10">✦ 結果を見る（税込500円）</span>
+                <span className="relative z-10">✦ 結果を見る <span className="text-xs font-normal opacity-70">（税込500円）</span></span>
                 <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
               </button>
             </div>
