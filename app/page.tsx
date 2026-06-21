@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import FortuneForm from "@/components/FortuneForm";
 import FortuneResult from "@/components/FortuneResult";
+import CompatibilitySection from "@/components/CompatibilitySection";
 import { FortuneItem, UserInput } from "@/lib/types";
 
 const EMPTY_INPUT: UserInput = {
@@ -38,7 +39,6 @@ function useProgress(active: boolean) {
 
     let current = 0;
     const tick = () => {
-      // 95%まで徐々に減速しながら進む
       const remaining = 95 - current;
       const increment = Math.max(0.3, remaining * 0.025);
       current = Math.min(95, current + increment);
@@ -60,7 +60,9 @@ export default function Home() {
   const [result, setResult] = useState<FortuneItem[] | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
+  const compatRef = useRef<HTMLDivElement>(null);
   const { progress, stepIndex } = useProgress(loading);
 
   const handleSubmit = async () => {
@@ -68,6 +70,7 @@ export default function Home() {
     setDone(false);
     setError("");
     setResult(null);
+    setRevealed(false);
 
     try {
       const res = await fetch("/api/fortune", {
@@ -81,7 +84,6 @@ export default function Home() {
         setError(data.error || "エラーが発生しました。");
         setLoading(false);
       } else {
-        // 100%にしてから結果表示
         setDone(true);
         setLoading(false);
         setResult(data.items);
@@ -94,6 +96,14 @@ export default function Home() {
       setError("通信エラーが発生しました。もう一度お試しください。");
       setLoading(false);
     }
+  };
+
+  const handleReveal = () => {
+    setRevealed(true);
+    setTimeout(
+      () => compatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      600
+    );
   };
 
   const displayProgress = done ? 100 : progress;
@@ -119,7 +129,6 @@ export default function Home() {
             <br />
             23項目にわたって詳しく分析します
           </p>
-
           <div className="mt-8 flex items-center justify-center gap-3">
             <div className="h-px w-16 bg-gradient-to-r from-transparent to-violet-500/50" />
             <div className="w-1.5 h-1.5 rounded-full bg-violet-400" />
@@ -133,14 +142,8 @@ export default function Home() {
             <h2 className="text-amber-300 font-semibold text-base mb-5 text-center tracking-wide">
               あなたの情報を入力
             </h2>
-            <FortuneForm
-              input={input}
-              onChange={setInput}
-              onSubmit={handleSubmit}
-              loading={loading}
-            />
+            <FortuneForm input={input} onChange={setInput} onSubmit={handleSubmit} loading={loading} />
           </div>
-
           {error && (
             <div className="mt-4 p-4 rounded-xl border border-red-700/50 bg-red-900/20 backdrop-blur text-red-300 text-sm text-center">
               {error}
@@ -152,34 +155,17 @@ export default function Home() {
         {loading && (
           <section className="max-w-lg mx-auto px-4 pb-10">
             <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50 space-y-5">
-              {/* パーセント */}
               <div className="flex items-end justify-between">
                 <p className="text-violet-300 text-sm">{STEPS[stepIndex]}</p>
-                <span
-                  className="text-3xl font-bold tabular-nums"
-                  style={{
-                    background: "linear-gradient(135deg, #a78bfa, #818cf8)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                  }}
-                >
+                <span className="text-3xl font-bold tabular-nums"
+                  style={{ background: "linear-gradient(135deg, #a78bfa, #818cf8)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
                   {displayProgress}%
                 </span>
               </div>
-
-              {/* バー */}
               <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-200"
-                  style={{
-                    width: `${displayProgress}%`,
-                    background: "linear-gradient(90deg, #7c3aed, #6366f1, #a78bfa)",
-                    boxShadow: "0 0 12px rgba(139,92,246,0.7)",
-                  }}
-                />
+                <div className="h-full rounded-full transition-all duration-200"
+                  style={{ width: `${displayProgress}%`, background: "linear-gradient(90deg, #7c3aed, #6366f1, #a78bfa)", boxShadow: "0 0 12px rgba(139,92,246,0.7)" }} />
               </div>
-
-              {/* スケルトン */}
               <div className="space-y-3 pt-2">
                 {Array.from({ length: 3 }).map((_, i) => (
                   <div key={i} className="h-20 rounded-xl shimmer opacity-50" />
@@ -191,14 +177,27 @@ export default function Home() {
 
         {/* Result */}
         {result && !loading && (
-          <section ref={resultRef} className="max-w-2xl mx-auto px-4 pb-20">
+          <section ref={resultRef} className="max-w-2xl mx-auto px-4 pb-10">
             <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50">
-              <FortuneResult items={result} userName={input.name} />
+              <FortuneResult
+                items={result}
+                userName={input.name}
+                revealed={revealed}
+                onReveal={handleReveal}
+              />
             </div>
           </section>
         )}
 
-        {/* Footer */}
+        {/* 相性診断（500円ボタン押下後に表示） */}
+        {revealed && (
+          <section ref={compatRef} className="max-w-2xl mx-auto px-4 pb-20 fade-in">
+            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50">
+              <CompatibilitySection selfInput={input} />
+            </div>
+          </section>
+        )}
+
         <footer className="text-center py-10 text-slate-600 text-xs">
           © 2026 uranAI — 四柱推命 AI診断
         </footer>

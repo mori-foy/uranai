@@ -24,7 +24,7 @@ export default function ShareButtons({ userName }: Props) {
 
   return (
     <div className="text-center space-y-4">
-      <p className="text-slate-500 text-xs tracking-widest uppercase">Share</p>
+      <p className="text-slate-300 text-sm font-semibold">結果を共有</p>
       <div className="flex flex-wrap justify-center gap-3">
         <a
           href={xUrl}

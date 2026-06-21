@@ -8,6 +8,8 @@ import ShareButtons from "./ShareButtons";
 interface Props {
   items: FortuneItem[];
   userName: string;
+  revealed: boolean;
+  onReveal: () => void;
 }
 
 const FREE_ITEMS = 3;
@@ -51,8 +53,7 @@ function ItemCard({ item, s, blurred = false }: {
   );
 }
 
-export default function FortuneResult({ items, userName }: Props) {
-  const [revealed, setRevealed] = useState(false);
+export default function FortuneResult({ items, userName, revealed, onReveal }: Props) {
 
   const freeItems = items.filter((it) => it.number <= FREE_ITEMS);
   const lockedItems = items.filter((it) => it.number > FREE_ITEMS);
@@ -148,7 +149,7 @@ export default function FortuneResult({ items, userName }: Props) {
               <button
                 onClick={() => {
                   // TODO: 本来はここで決済処理を行う
-                  setRevealed(true);
+                  onReveal();
                 }}
                 className="px-8 py-4 rounded-2xl font-bold text-base text-white relative overflow-hidden group transition-all"
                 style={{
