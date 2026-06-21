@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import FortuneResult from "@/components/FortuneResult";
+import FortuneSummaryCard from "@/components/FortuneSummary";
 import CompatibilitySection from "@/components/CompatibilitySection";
-import { FortuneItem, UserInput } from "@/lib/types";
+import { FortuneItem, FortuneSummary, UserInput } from "@/lib/types";
 
 const STEPS = [
   "八字・大運を算出中…",
@@ -58,6 +59,7 @@ function ResultContent() {
 
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState(false);
+  const [summary, setSummary] = useState<FortuneSummary | null>(null);
   const [result, setResult] = useState<FortuneItem[] | null>(null);
   const [error, setError] = useState("");
   const [revealed, setRevealed] = useState(false);
@@ -84,6 +86,7 @@ function ResultContent() {
         } else {
           setDone(true);
           setLoading(false);
+          setSummary(data.summary ?? null);
           setResult(data.items);
         }
       } catch {
@@ -174,16 +177,23 @@ function ResultContent() {
             </div>
           )}
 
-          {/* 結果 */}
           {result && !loading && (
-            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50">
-              <FortuneResult
-                items={result}
-                userName={input.name}
-                revealed={revealed}
-                onReveal={handleReveal}
-              />
-            </div>
+            <>
+              {/* サマリーカード（レーダーチャート + キャッチフレーズ） */}
+              {summary && (
+                <FortuneSummaryCard summary={summary} userName={input.name} />
+              )}
+
+              {/* 詳細結果 */}
+              <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50">
+                <FortuneResult
+                  items={result}
+                  userName={input.name}
+                  revealed={revealed}
+                  onReveal={handleReveal}
+                />
+              </div>
+            </>
           )}
 
           {/* 相性診断（解放後） */}

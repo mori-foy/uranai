@@ -52,12 +52,25 @@ export async function POST(req: NextRequest) {
 
 回答は以下のJSON形式で出力してください（マークダウンの\`\`\`は不要、JSONのみ出力）：
 {
+  "summary": {
+    "catchphrase": "直感力が高く、愛情深い人（例：この命式を一言で表した10〜20文字の個性的なキャッチフレーズ）",
+    "scores": {
+      "恋愛運": 8,
+      "仕事運": 7,
+      "金運": 6,
+      "健康運": 5,
+      "対人運": 9,
+      "総合運": 7
+    }
+  },
   "items": [
     { "number": 1, "title": "八字（四柱）と大運", "content": "..." },
     { "number": 2, "title": "五行のバランスと喜忌", "content": "..." },
     ... (23項目すべてをこの形式で)
   ]
-}`;
+}
+
+scoresの各値は1〜10の整数で、命式の分析結果に基づいた正直な評価にすること。catchphraseは「〜な人」という形式で、その人の命式の本質を一言で表すこと。`;
 
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
