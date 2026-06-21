@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { selfYear, selfMonth, selfDay, selfTime, selfBirthplace, selfGender, partnerYear, partnerMonth, partnerDay, partnerTime, partnerGender } = await req.json();
+    const { selfYear, selfMonth, selfDay, selfTime, selfBirthplace, selfGender, partnerName, partnerYear, partnerMonth, partnerDay, partnerTime, partnerGender } = await req.json();
 
     if (!selfYear || !selfMonth || !selfDay || !selfGender || !partnerYear || !partnerMonth || !partnerDay || !partnerGender) {
       return NextResponse.json({ error: "入力項目が不足しています。" }, { status: 400 });
@@ -18,9 +18,12 @@ export async function POST(req: NextRequest) {
     const partnerTimeStr = partnerTime || "不明";
     const selfBirthplaceStr = selfBirthplace || "不明";
 
+    const partnerLabel = partnerName ? `${partnerName}さん` : "相手";
     const prompt = `以下を分析してください：
 （自分の情報：生年月日${selfYear}年${selfMonth}月${selfDay}日、出生時刻${selfTimeStr}、出身地${selfBirthplaceStr}、性別${selfGender}）
-（相手の情報：生年月日${partnerYear}年${partnerMonth}月${partnerDay}日、出生時刻${partnerTimeStr}、性別${partnerGender}）
+（相手の情報：名前${partnerLabel}、生年月日${partnerYear}年${partnerMonth}月${partnerDay}日、出生時刻${partnerTimeStr}、性別${partnerGender}）
+
+回答中で相手を指す際は「${partnerLabel}」と呼ぶこと。
 
 1. 二人の性格の相性（合う部分・ぶつかりやすい部分）
 2. 恋愛・結婚の相性スコア（100点満点で）

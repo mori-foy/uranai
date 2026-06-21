@@ -22,6 +22,7 @@ const fieldClass =
 const labelClass = "block text-violet-300 text-xs font-semibold mb-1.5 tracking-wide uppercase";
 
 export default function CompatibilitySection({ selfInput, compatibilityHeading }: Props) {
+  const [partnerName, setPartnerName] = useState("");
   const [partnerYear, setPartnerYear] = useState("");
   const [partnerMonth, setPartnerMonth] = useState("");
   const [partnerDay, setPartnerDay] = useState("");
@@ -49,6 +50,7 @@ export default function CompatibilitySection({ selfInput, compatibilityHeading }
           selfTime: selfInput.time,
           selfBirthplace: selfInput.birthplace,
           selfGender: selfInput.gender,
+          partnerName,
           partnerYear,
           partnerMonth,
           partnerDay,
@@ -93,6 +95,19 @@ export default function CompatibilitySection({ selfInput, compatibilityHeading }
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
+        {/* 相手の名前 */}
+        <div>
+          <label className={labelClass}>相手の名前 <span className="text-red-400 normal-case">*</span></label>
+          <input
+            type="text"
+            required
+            placeholder="山田 花子"
+            value={partnerName}
+            onChange={(e) => setPartnerName(e.target.value)}
+            className={fieldClass}
+          />
+        </div>
+
         {/* 相手の生年月日 */}
         <div>
           <label className={labelClass}>
