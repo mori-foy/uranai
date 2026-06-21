@@ -23,7 +23,7 @@ function getDays(year: string, month: string) {
 
 const labelClass = "block text-violet-300 text-xs font-semibold mb-1.5 tracking-wide uppercase";
 const fieldClass =
-  "w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition placeholder:text-slate-600";
+  "w-full min-w-0 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition placeholder:text-slate-600";
 
 export default function FortuneForm({ input, onChange, onSubmit, loading }: Props) {
   const days = getDays(input.year, input.month);
@@ -77,12 +77,14 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
           出生時刻
           <span className="ml-2 text-slate-500 font-normal normal-case text-xs">（任意）</span>
         </label>
-        <input
-          type="time"
-          value={input.time}
-          onChange={(e) => update("time", e.target.value)}
-          className={fieldClass}
-        />
+        <div className="overflow-hidden">
+          <input
+            type="time"
+            value={input.time}
+            onChange={(e) => update("time", e.target.value)}
+            className={fieldClass}
+          />
+        </div>
       </div>
 
       {/* 性別 */}
