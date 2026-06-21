@@ -5,7 +5,7 @@ import { FortuneItem, UserInput } from "@/lib/types";
 
 interface Props {
   selfInput: UserInput;
-  compatibilityHeading?: string;
+  catchphrase?: string;
 }
 
 const currentYear = new Date().getFullYear();
@@ -21,7 +21,7 @@ const fieldClass =
   "w-full min-w-0 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition";
 const labelClass = "block text-violet-300 text-xs font-semibold mb-1.5 tracking-wide uppercase";
 
-export default function CompatibilitySection({ selfInput, compatibilityHeading }: Props) {
+export default function CompatibilitySection({ selfInput, catchphrase }: Props) {
   const [partnerName, setPartnerName] = useState("");
   const [partnerYear, setPartnerYear] = useState("");
   const [partnerMonth, setPartnerMonth] = useState("");
@@ -86,7 +86,9 @@ export default function CompatibilitySection({ selfInput, compatibilityHeading }
             WebkitTextFillColor: "transparent",
           }}
         >
-          {compatibilityHeading || `${selfInput.name} さんと気になる人との相性を調べる`}
+          {catchphrase
+            ? `${catchphrase.replace(/人$/, "")}${selfInput.name}さんとの相性を調べる`
+            : `${selfInput.name}さんとの相性を調べる`}
         </h2>
         <div className="mt-4 flex items-center justify-center gap-3">
           <div className="h-px w-12 bg-gradient-to-r from-transparent to-violet-500/50" />
