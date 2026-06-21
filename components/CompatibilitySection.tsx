@@ -5,7 +5,7 @@ import { FortuneItem, UserInput } from "@/lib/types";
 
 interface Props {
   selfInput: UserInput;
-  catchphrase?: string;
+  compatibilityHeading?: string;
 }
 
 const currentYear = new Date().getFullYear();
@@ -21,7 +21,7 @@ const fieldClass =
   "w-full min-w-0 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition";
 const labelClass = "block text-violet-300 text-xs font-semibold mb-1.5 tracking-wide uppercase";
 
-export default function CompatibilitySection({ selfInput, catchphrase }: Props) {
+export default function CompatibilitySection({ selfInput, compatibilityHeading }: Props) {
   const [partnerYear, setPartnerYear] = useState("");
   const [partnerMonth, setPartnerMonth] = useState("");
   const [partnerDay, setPartnerDay] = useState("");
@@ -75,29 +75,16 @@ export default function CompatibilitySection({ selfInput, catchphrase }: Props) 
       {/* 見出し */}
       <div className="text-center mb-8">
         <p className="text-violet-400 text-xs tracking-widest uppercase mb-3">Compatibility</p>
-        {catchphrase ? (
-          <>
-            <h2 className="text-lg font-bold text-white leading-snug">
-              <span
-                className="inline-block"
-                style={{
-                  background: "linear-gradient(135deg, #c4b5fd 0%, #818cf8 50%, #a78bfa 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                「{catchphrase}」
-              </span>
-            </h2>
-            <h2 className="text-lg font-bold text-white mt-1">
-              {selfInput.name} さんと気になる人との相性を調べる
-            </h2>
-          </>
-        ) : (
-          <h2 className="text-lg font-bold text-white">
-            {selfInput.name} さんと気になる人との相性を調べる
-          </h2>
-        )}
+        <h2
+          className="text-lg font-bold leading-snug"
+          style={{
+            background: "linear-gradient(135deg, #c4b5fd 0%, #818cf8 50%, #a78bfa 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          {compatibilityHeading || `${selfInput.name} さんと気になる人との相性を調べる`}
+        </h2>
         <div className="mt-4 flex items-center justify-center gap-3">
           <div className="h-px w-12 bg-gradient-to-r from-transparent to-violet-500/50" />
           <div className="w-1 h-1 rounded-full bg-violet-400" />

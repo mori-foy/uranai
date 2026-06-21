@@ -6,6 +6,7 @@ export interface FortuneItem {
 
 export interface FortuneSummary {
   catchphrase: string;
+  compatibilityHeading: string;
   scores: {
     恋愛運: number;
     仕事運: number;

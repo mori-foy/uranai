@@ -54,6 +54,7 @@ export async function POST(req: NextRequest) {
 {
   "summary": {
     "catchphrase": "直感力が高く、愛情深い人（例：この命式を一言で表した10〜20文字の個性的なキャッチフレーズ）",
+    "compatibilityHeading": "その人の命式の恋愛・対人の特徴を踏まえた、相性診断セクションへの誘導文（例：「縁を大切にする○○さんが、本当に惹かれ合える人を探す相性診断」のように、その人の個性が伝わる20〜35文字の文章）",
     "scores": {
       "恋愛運": 8,
       "仕事運": 7,
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
   ]
 }
 
-scoresの各値は1〜10の整数で、命式の分析結果に基づいた正直な評価にすること。catchphraseは「〜な人」という形式で、その人の命式の本質を一言で表すこと。`;
+scoresの各値は1〜10の整数で、命式の分析結果に基づいた正直な評価にすること。catchphraseは「〜な人」という形式で、その人の命式の本質を一言で表すこと。compatibilityHeadingはその人の恋愛・対人面の命式上の特徴を活かした、相性診断への自然な誘導文にすること。名前は含めず、その人固有の個性が伝わる文章にすること。`;
 
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",

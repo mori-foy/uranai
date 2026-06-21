@@ -199,7 +199,7 @@ function ResultContent() {
           {/* 相性診断（解放後） */}
           {revealed && (
             <div ref={compatRef} className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50 fade-in">
-              <CompatibilitySection selfInput={input} catchphrase={summary?.catchphrase} />
+              <CompatibilitySection selfInput={input} compatibilityHeading={summary?.compatibilityHeading} />
             </div>
           )}
         </div>
