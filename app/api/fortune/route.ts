@@ -1,5 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 
+async function callOpenAI(prompt: string): Promise<string> {
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.8,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    console.error("OpenAI error:", err);
+    throw new Error("OpenAI API error");
+  }
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content ?? "";
+}
+
+function parseJSON(raw: string) {
+  const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
+  return JSON.parse(cleaned);
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { name, year, month, day, time, birthplace, gender } = await req.json();
@@ -14,28 +41,27 @@ export async function POST(req: NextRequest) {
     }
 
     const timeStr = time || "不明";
+    const profile = `生年月日：${year}年${month}月${day}日（西暦）／出生時刻：${timeStr}／出生地：${birthplace}／性別：${gender}`;
 
-    const prompt = `あなたは四柱推命の専門家です。以下の情報をもとに、私の命式を詳しく分析してください。
+    // ── 1回目：23項目の詳細診断 ──────────────────────────────
+    const itemsPrompt = `あなたは四柱推命の専門家です。以下の情報をもとに命式を詳しく分析してください。
 
-生年月日：${year}年${month}月${day}日（西暦）
-出生時刻：${timeStr}
-出生地：${birthplace}
-性別：${gender}
+${profile}
 現在の年：2026年
 
-以下の項目を分析してください：
+以下の23項目を分析してください：
 1. 八字（年柱・月柱・日柱・時柱）と大運の算出
 2. 五行のバランスと喜忌（必要な五行・避けるべき五行）
 3. 十神の配置と格局の判定
 4. 2026年の流年運勢（仕事・恋愛・金運）
-5. 今後3年間（2027年・2028年・2029年）で特に注意すべき時期（2026年以前の話は絶対に出さないこと）
+5. 今後3年間（2027年・2028年・2029年）で特に注意すべき時期（2026年以前の年は一切言及しないこと）
 6. 総合的なアドバイス
-7. 私はどんなタイプの相手と相性が良い？
+7. どんなタイプの相手と相性が良い？
 8. 2026年の恋愛運はどうか？出会いのチャンスはある？
 9. 恋愛で気をつけるべきポイントは？
 10. どの時期に良い出会いが期待できる？
 11. 理想のパートナーの特徴（五行的な相性から）
-12. 私に向いている業界・職種は？
+12. 向いている業界・職種は？
 13. 2026年の仕事運と金運の見通し
 14. 収入を伸ばすために把握すべきチャンス
 15. 避けるべきリスクや注意点
@@ -48,62 +74,75 @@ export async function POST(req: NextRequest) {
 22. 五行のバランスから見た体質の特徴
 23. 特に弱りやすい臓器や部位
 
-重要：項目5は必ず2027年・2028年・2029年の3年分を具体的に記述すること。2025年以前の年は一切言及しないこと。
+重要：項目5は必ず2027年・2028年・2029年の3年分を具体的に記述すること。
 
-回答は以下のJSON形式で出力してください（マークダウンの\`\`\`は不要、JSONのみ出力）：
+JSONのみ出力（\`\`\`不要）：
 {
-  "summary": {
-    "catchphrase": "直感力が高く、愛情深い人（例：この命式を一言で表した10〜20文字の個性的なキャッチフレーズ）",
-    "compatibilityHeading": "その人の命式の恋愛・対人の特徴を踏まえた、相性診断セクションへの誘導文（例：「縁を大切にする○○さんが、本当に惹かれ合える人を探す相性診断」のように、その人の個性が伝わる20〜35文字の文章）",
-    "scores": {
-      "恋愛運": 8,
-      "仕事運": 7,
-      "金運": 6,
-      "健康運": 5,
-      "対人運": 9,
-      "総合運": 7
-    }
-  },
   "items": [
     { "number": 1, "title": "八字（四柱）と大運", "content": "..." },
     { "number": 2, "title": "五行のバランスと喜忌", "content": "..." },
-    ... (23項目すべてをこの形式で)
+    ...23項目すべて
   ]
-}
+}`;
 
-scoresの各値は1〜10の整数で、命式の分析結果に基づいた正直な評価にすること。catchphraseは「〜な人」という形式で、その人の命式の本質を一言で表すこと。compatibilityHeadingはその人の恋愛・対人面の命式上の特徴を活かした、相性診断への自然な誘導文にすること。名前は含めず、その人固有の個性が伝わる文章にすること。`;
-
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.7,
-      }),
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      console.error("OpenAI error:", err);
+    let itemsRaw: string;
+    try {
+      itemsRaw = await callOpenAI(itemsPrompt);
+    } catch {
       return NextResponse.json({ error: "AIとの通信に失敗しました。もう一度お試しください。" }, { status: 500 });
     }
 
-    const data = await res.json();
-    const raw = data.choices?.[0]?.message?.content ?? "";
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
-
-    let parsed;
+    let itemsParsed: { items: { number: number; title: string; content: string }[] };
     try {
-      parsed = JSON.parse(cleaned);
+      itemsParsed = parseJSON(itemsRaw);
     } catch {
       return NextResponse.json({ error: "AIの応答解析に失敗しました。もう一度お試しください。" }, { status: 500 });
     }
 
-    return NextResponse.json(parsed);
+    // ── 2回目：診断内容を読んでサマリーを生成 ──────────────────
+    const summaryPrompt = `以下は四柱推命の診断結果です。この内容をよく読んだうえで、サマリーを生成してください。
+
+【基本情報】
+${profile}
+
+【診断内容】
+${itemsParsed.items.map((it) => `${it.number}. ${it.title}：${it.content}`).join("\n")}
+
+上記の診断内容に基づき、以下を生成してください：
+- catchphrase：この人の命式の本質を一言で表す「〜な人」形式のキャッチフレーズ（10〜20文字）。診断内容から読み取れるその人固有の特徴を反映すること。
+- compatibilityHeading：この人の恋愛・対人面の命式上の特徴を活かした相性診断への誘導文（20〜35文字）。名前は含めず、その人固有の個性が伝わる文章にすること。
+- scores：診断内容から読み取れる実際の運勢を1〜10の整数で評価すること。全員同じ値にならないよう、診断内容の強弱を正直に反映すること。
+
+JSONのみ出力（\`\`\`不要）：
+{
+  "catchphrase": "...",
+  "compatibilityHeading": "...",
+  "scores": {
+    "恋愛運": 0,
+    "仕事運": 0,
+    "金運": 0,
+    "健康運": 0,
+    "対人運": 0,
+    "総合運": 0
+  }
+}`;
+
+    let summaryRaw: string;
+    try {
+      summaryRaw = await callOpenAI(summaryPrompt);
+    } catch {
+      // サマリー生成失敗は致命的でないので items だけ返す
+      return NextResponse.json({ items: itemsParsed.items });
+    }
+
+    let summary: { catchphrase: string; compatibilityHeading: string; scores: Record<string, number> };
+    try {
+      summary = parseJSON(summaryRaw);
+    } catch {
+      return NextResponse.json({ items: itemsParsed.items });
+    }
+
+    return NextResponse.json({ summary, items: itemsParsed.items });
   } catch (err) {
     console.error("Fortune API error:", err);
     return NextResponse.json({ error: "通信エラーが発生しました。もう一度お試しください。" }, { status: 500 });
