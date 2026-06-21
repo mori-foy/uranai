@@ -12,6 +12,17 @@ interface Props {
 
 const FREE_ITEMS = 3;
 
+const GROUP_ICONS: Record<string, string> = {
+  "基本命式": "☯",
+  "2026年の運勢": "✦",
+  "総合アドバイス": "◈",
+  "恋愛運": "♡",
+  "仕事・金運": "◇",
+  "性格・才能": "✧",
+  "人間関係・メンタル": "☽",
+  "体質": "⊕",
+};
+
 export default function FortuneResult({ items, userName }: Props) {
   const [revealed, setRevealed] = useState(false);
 
@@ -22,34 +33,39 @@ export default function FortuneResult({ items, userName }: Props) {
 
   return (
     <div className="space-y-8 fade-in">
-      <div className="text-center">
-        <h2 className="text-2xl font-bold text-amber-300 mb-1">
-          {userName} さんの命式診断結果
+      {/* ヘッダー */}
+      <div className="text-center pb-2">
+        <p className="text-violet-400 text-xs tracking-widest uppercase mb-2">Result</p>
+        <h2 className="text-xl font-bold text-white">
+          {userName} さんの命式診断
         </h2>
-        <p className="text-slate-400 text-sm">四柱推命による詳細分析</p>
+        <div className="mt-3 flex items-center justify-center gap-3">
+          <div className="h-px w-12 bg-gradient-to-r from-transparent to-violet-500/50" />
+          <div className="w-1 h-1 rounded-full bg-violet-400" />
+          <div className="h-px w-12 bg-gradient-to-l from-transparent to-violet-500/50" />
+        </div>
       </div>
 
       <div className="relative">
-        {/* 全グループ表示 */}
         {groupedItems.map(({ label, items: groupItems }) => {
           if (groupItems.length === 0) return null;
           const allBlurred = !revealed && groupItems.every((it) => it.number > FREE_ITEMS);
 
           return (
-            <section key={label} className="mb-8">
-              <h3 className="text-amber-400 font-bold text-base mb-3 flex items-center gap-2">
-                <span className="w-1 h-4 bg-amber-400 rounded-full inline-block" />
+            <section key={label} className={`mb-7 ${allBlurred ? "select-none" : ""}`}>
+              <h3 className="text-xs font-bold text-violet-400 tracking-widest uppercase mb-3 flex items-center gap-2">
+                <span className="text-base">{GROUP_ICONS[label] ?? "✦"}</span>
                 {label}
               </h3>
-              <div className={`space-y-3 ${allBlurred && !revealed ? "select-none" : ""}`}>
+              <div className="space-y-2.5">
                 {groupItems.map((item) => {
                   const blurred = !revealed && item.number > FREE_ITEMS;
                   return (
                     <div
                       key={item.number}
-                      className={`rounded-xl p-4 border bg-slate-800/60 border-slate-700 ${blurred ? "blur-sm pointer-events-none" : ""}`}
+                      className={`rounded-xl p-4 border border-white/8 bg-white/4 backdrop-blur transition-all ${blurred ? "blur-sm pointer-events-none" : ""}`}
                     >
-                      <p className="text-amber-300 font-semibold text-sm mb-1">
+                      <p className="text-violet-300 font-semibold text-xs mb-1.5 tracking-wide">
                         {item.number}. {item.title}
                       </p>
                       <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">
@@ -65,30 +81,36 @@ export default function FortuneResult({ items, userName }: Props) {
 
         {/* ブラーオーバーレイ */}
         {!revealed && (
-          <div className="absolute bottom-0 left-0 right-0 flex flex-col items-center justify-end pb-8"
-            style={{ top: "calc(100% - 420px)" }}>
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-950/80 to-slate-950 rounded-b-xl pointer-events-none" />
+          <div
+            className="absolute left-0 right-0 bottom-0 flex flex-col items-center justify-end pb-6"
+            style={{ top: "calc(100% - 380px)" }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#03071a]/80 to-[#03071a] rounded-b-xl pointer-events-none" />
             <div className="relative z-10 text-center px-4">
-              <p className="text-slate-300 mb-4 text-sm">
-                残り {items.length - FREE_ITEMS} 項目の診断結果を表示します
+              <p className="text-slate-400 text-xs mb-4">
+                残り {items.length - FREE_ITEMS} 項目の詳細診断
               </p>
               <button
                 onClick={() => {
                   // TODO: 本来はここで決済処理を行う
                   setRevealed(true);
                 }}
-                className="px-8 py-4 rounded-2xl font-bold text-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-xl shadow-purple-900/50 transition-all"
+                className="px-8 py-4 rounded-2xl font-bold text-base text-white relative overflow-hidden group transition-all"
+                style={{
+                  background: "linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)",
+                  boxShadow: "0 0 40px rgba(124,58,237,0.5), 0 0 80px rgba(79,70,229,0.2)",
+                }}
               >
-                結果を見る（税込500円）
+                <span className="relative z-10">✦ 結果を見る（税込500円）</span>
+                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
               </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* シェアボタン（全文表示後） */}
       {revealed && (
-        <div className="fade-in">
+        <div className="fade-in pt-4 border-t border-white/10">
           <ShareButtons userName={userName} />
         </div>
       )}

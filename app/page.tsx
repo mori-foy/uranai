@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import AnimatedBackground from "@/components/AnimatedBackground";
 import FortuneForm from "@/components/FortuneForm";
 import FortuneResult from "@/components/FortuneResult";
 import { FortuneItem, UserInput } from "@/lib/types";
@@ -39,7 +40,10 @@ export default function Home() {
         setError(data.error || "エラーが発生しました。");
       } else {
         setResult(data.items);
-        setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+        setTimeout(
+          () => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+          100
+        );
       }
     } catch {
       setError("通信エラーが発生しました。もう一度お試しください。");
@@ -49,80 +53,82 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen">
-      {/* Hero */}
-      <header className="relative overflow-hidden py-14 px-4 text-center bg-gradient-to-b from-indigo-950 via-slate-950 to-slate-950">
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 40%, #7c3aed 0%, transparent 50%), radial-gradient(circle at 80% 60%, #4f46e5 0%, transparent 50%)",
-          }}
-        />
-        <div className="relative z-10 max-w-xl mx-auto">
-          <p className="text-amber-400 tracking-[0.3em] text-xs mb-3 font-semibold uppercase">
-            Four Pillars of Destiny
+    <>
+      <AnimatedBackground />
+
+      <main className="relative z-10 min-h-screen">
+        {/* Hero */}
+        <header className="pt-20 pb-12 px-4 text-center">
+          <p className="text-violet-400 tracking-[0.4em] text-xs mb-4 font-medium uppercase">
+            Four Pillars of Destiny · AI
           </p>
-          <h1 className="text-4xl font-bold mb-3 tracking-wide">
-            <span className="text-amber-300">uran</span>
-            <span className="text-indigo-400">AI</span>
+          <h1 className="text-5xl sm:text-6xl font-bold mb-4 tracking-tight logo-glow">
+            <span className="text-violet-300">uran</span>
+            <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
+              AI
+            </span>
           </h1>
-          <p className="text-slate-400 text-sm leading-relaxed">
-            四柱推命であなたの運命を読み解く
+          <p className="text-slate-400 text-sm leading-relaxed max-w-xs mx-auto">
+            四柱推命 × AI で、あなたの命式を
             <br />
-            生年月日・性別・出身地を入力するだけで
-            <br />
-            AIが詳しく分析します
+            23項目にわたって詳しく分析します
           </p>
-        </div>
-      </header>
 
-      {/* Form section */}
-      <section className="max-w-lg mx-auto px-4 py-10">
-        <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-xl">
-          <h2 className="text-amber-300 font-bold text-lg mb-5 text-center">
-            あなたの情報を入力
-          </h2>
-          <FortuneForm
-            input={input}
-            onChange={setInput}
-            onSubmit={handleSubmit}
-            loading={loading}
-          />
-        </div>
-
-        {error && (
-          <div className="mt-4 p-4 bg-red-900/30 border border-red-700 rounded-xl text-red-300 text-sm text-center">
-            {error}
+          {/* 区切り線 */}
+          <div className="mt-8 flex items-center justify-center gap-3">
+            <div className="h-px w-16 bg-gradient-to-r from-transparent to-violet-500/50" />
+            <div className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+            <div className="h-px w-16 bg-gradient-to-l from-transparent to-violet-500/50" />
           </div>
+        </header>
+
+        {/* Form */}
+        <section className="max-w-lg mx-auto px-4 pb-10">
+          <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50">
+            <h2 className="text-amber-300 font-semibold text-base mb-5 text-center tracking-wide">
+              あなたの情報を入力
+            </h2>
+            <FortuneForm
+              input={input}
+              onChange={setInput}
+              onSubmit={handleSubmit}
+              loading={loading}
+            />
+          </div>
+
+          {error && (
+            <div className="mt-4 p-4 rounded-xl border border-red-700/50 bg-red-900/20 backdrop-blur text-red-300 text-sm text-center">
+              {error}
+            </div>
+          )}
+        </section>
+
+        {/* Loading */}
+        {loading && (
+          <section className="max-w-lg mx-auto px-4 pb-10 space-y-3">
+            <p className="text-center text-violet-300 text-sm mb-4 animate-pulse">
+              AIが命式を分析中です。しばらくお待ちください…
+            </p>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-24 rounded-xl shimmer opacity-60" />
+            ))}
+          </section>
         )}
-      </section>
 
-      {/* Loading skeleton */}
-      {loading && (
-        <section className="max-w-lg mx-auto px-4 pb-10 space-y-3">
-          <div className="text-center text-slate-400 text-sm mb-4 animate-pulse">
-            AIが命式を分析中です。しばらくお待ちください…
-          </div>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-xl shimmer" />
-          ))}
-        </section>
-      )}
+        {/* Result */}
+        {result && !loading && (
+          <section ref={resultRef} className="max-w-2xl mx-auto px-4 pb-20">
+            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50">
+              <FortuneResult items={result} userName={input.name} />
+            </div>
+          </section>
+        )}
 
-      {/* Result section */}
-      {result && !loading && (
-        <section ref={resultRef} className="max-w-2xl mx-auto px-4 pb-10">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-xl">
-            <FortuneResult items={result} userName={input.name} />
-          </div>
-        </section>
-      )}
-
-      {/* Footer */}
-      <footer className="text-center py-8 text-slate-600 text-xs border-t border-slate-800">
-        © 2026 uranAI — 四柱推命 AI診断
-      </footer>
-    </main>
+        {/* Footer */}
+        <footer className="text-center py-10 text-slate-600 text-xs">
+          © 2026 uranAI — 四柱推命 AI診断
+        </footer>
+      </main>
+    </>
   );
 }

@@ -15,103 +15,82 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
 function getDays(year: string, month: string) {
   if (!year || !month) return Array.from({ length: 31 }, (_, i) => i + 1);
-  const count = new Date(Number(year), Number(month), 0).getDate();
-  return Array.from({ length: count }, (_, i) => i + 1);
+  return Array.from(
+    { length: new Date(Number(year), Number(month), 0).getDate() },
+    (_, i) => i + 1
+  );
 }
+
+const labelClass = "block text-violet-300 text-xs font-semibold mb-1.5 tracking-wide uppercase";
+const fieldClass =
+  "w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition placeholder:text-slate-600";
 
 export default function FortuneForm({ input, onChange, onSubmit, loading }: Props) {
   const days = getDays(input.year, input.month);
-
-  const update = (key: keyof UserInput, value: string) =>
-    onChange({ ...input, [key]: value });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit();
-  };
-
-  const labelClass = "block text-amber-300 text-sm font-semibold mb-1";
-  const inputClass =
-    "w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition";
-  const selectClass = inputClass;
+  const update = (key: keyof UserInput, value: string) => onChange({ ...input, [key]: value });
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={(e) => { e.preventDefault(); onSubmit(); }} className="space-y-5">
       {/* 本名 */}
       <div>
-        <label className={labelClass}>本名 <span className="text-red-400">*</span></label>
+        <label className={labelClass}>本名 <span className="text-red-400 normal-case">*</span></label>
         <input
           type="text"
           required
           placeholder="山田 太郎"
           value={input.name}
           onChange={(e) => update("name", e.target.value)}
-          className={inputClass}
+          className={fieldClass}
         />
       </div>
 
       {/* 生年月日 */}
       <div>
         <label className={labelClass}>
-          生年月日（新暦）<span className="text-red-400">*</span>
+          生年月日（新暦）<span className="text-red-400 normal-case"> *</span>
         </label>
         <div className="grid grid-cols-3 gap-2">
-          <select
-            required
-            value={input.year}
-            onChange={(e) => update("year", e.target.value)}
-            className={selectClass}
-          >
-            <option value="">年</option>
-            {years.map((y) => (
-              <option key={y} value={y}>{y}年</option>
-            ))}
-          </select>
-          <select
-            required
-            value={input.month}
-            onChange={(e) => update("month", e.target.value)}
-            className={selectClass}
-          >
-            <option value="">月</option>
-            {months.map((m) => (
-              <option key={m} value={m}>{m}月</option>
-            ))}
-          </select>
-          <select
-            required
-            value={input.day}
-            onChange={(e) => update("day", e.target.value)}
-            className={selectClass}
-          >
-            <option value="">日</option>
-            {days.map((d) => (
-              <option key={d} value={d}>{d}日</option>
-            ))}
-          </select>
+          {[
+            { placeholder: "年", value: input.year, key: "year", options: years, label: (v: number) => `${v}年` },
+            { placeholder: "月", value: input.month, key: "month", options: months, label: (v: number) => `${v}月` },
+            { placeholder: "日", value: input.day, key: "day", options: days, label: (v: number) => `${v}日` },
+          ].map(({ placeholder, value, key, options, label }) => (
+            <select
+              key={key}
+              required
+              value={value}
+              onChange={(e) => update(key as keyof UserInput, e.target.value)}
+              className={fieldClass}
+            >
+              <option value="">{placeholder}</option>
+              {options.map((v) => (
+                <option key={v} value={v}>{label(v)}</option>
+              ))}
+            </select>
+          ))}
         </div>
       </div>
 
-      {/* 出生時刻（任意） */}
+      {/* 出生時刻 */}
       <div>
         <label className={labelClass}>
           出生時刻
-          <span className="ml-2 text-slate-400 font-normal text-xs">（任意・分からない場合は空欄）</span>
+          <span className="ml-2 text-slate-500 font-normal normal-case text-xs">（任意）</span>
         </label>
         <input
           type="time"
           value={input.time}
           onChange={(e) => update("time", e.target.value)}
-          className={inputClass}
+          className={fieldClass}
         />
       </div>
 
       {/* 性別 */}
       <div>
-        <label className={labelClass}>性別 <span className="text-red-400">*</span></label>
+        <label className={labelClass}>性別 <span className="text-red-400 normal-case">*</span></label>
         <div className="flex gap-4">
           {(["男", "女"] as const).map((g) => (
-            <label key={g} className="flex items-center gap-2 cursor-pointer">
+            <label key={g} className="flex items-center gap-2 cursor-pointer group">
               <input
                 type="radio"
                 name="gender"
@@ -119,9 +98,9 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
                 required
                 checked={input.gender === g}
                 onChange={() => update("gender", g)}
-                className="accent-amber-400 w-4 h-4"
+                className="accent-violet-400 w-4 h-4"
               />
-              <span className="text-slate-200">{g}</span>
+              <span className="text-slate-300 text-sm group-hover:text-white transition">{g}</span>
             </label>
           ))}
         </div>
@@ -129,23 +108,30 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
 
       {/* 出身地 */}
       <div>
-        <label className={labelClass}>出身地 <span className="text-red-400">*</span></label>
+        <label className={labelClass}>出身地 <span className="text-red-400 normal-case">*</span></label>
         <input
           type="text"
           required
           placeholder="東京都"
           value={input.birthplace}
           onChange={(e) => update("birthplace", e.target.value)}
-          className={inputClass}
+          className={fieldClass}
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-3.5 rounded-xl font-bold text-lg bg-gradient-to-r from-amber-500 to-amber-400 text-slate-900 hover:from-amber-400 hover:to-amber-300 disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/30"
+        className="w-full py-3.5 rounded-xl font-bold text-base relative overflow-hidden group disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+        style={{
+          background: "linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)",
+          boxShadow: "0 0 30px rgba(124,58,237,0.3)",
+        }}
       >
-        {loading ? "占い中…" : "診断を始める"}
+        <span className="relative z-10 text-white tracking-wide">
+          {loading ? "占い中…" : "✦ 診断を始める ✦"}
+        </span>
+        <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
       </button>
     </form>
   );
