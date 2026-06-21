@@ -48,7 +48,7 @@ function RadarChart({ scores }: { scores: FortuneSummary["scores"] }) {
     const lx = cx + (R + labelOffset) * Math.cos(angle);
     const ly = cy + (R + labelOffset) * Math.sin(angle);
     // 左右の判定
-    const anchor = lx < cx - 8 ? "end" : lx > cx + 8 ? "start" : "middle";
+    const anchor: "end" | "start" | "middle" = lx < cx - 8 ? "end" : lx > cx + 8 ? "start" : "middle";
     return { label, x: lx, y: ly, anchor, score: scores[label as keyof typeof scores] ?? 5, color: AXIS_COLORS[label] };
   });
 
