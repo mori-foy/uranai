@@ -9,7 +9,7 @@ const notoSerifJP = Noto_Serif_JP({
 });
 
 export const metadata: Metadata = {
-  title: "ikkun占い｜四柱推命であなたの運命を読み解く",
+  title: "uranAI｜四柱推命であなたの運命を読み解く",
   description: "四柱推命による本格占いサイト。生年月日・性別・出身地を入力するだけで、AIが命式を詳しく分析します。",
 };
 

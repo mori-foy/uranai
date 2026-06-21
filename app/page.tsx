@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import FortuneForm from "@/components/FortuneForm";
 import FortuneResult from "@/components/FortuneResult";
-import CompatibilitySection from "@/components/CompatibilitySection";
 import { FortuneItem, UserInput } from "@/lib/types";
 
 const EMPTY_INPUT: UserInput = {
@@ -65,8 +64,8 @@ export default function Home() {
             Four Pillars of Destiny
           </p>
           <h1 className="text-4xl font-bold mb-3 tracking-wide">
-            <span className="text-amber-300">ikkun</span>
-            <span className="text-slate-100">占い</span>
+            <span className="text-amber-300">uran</span>
+            <span className="text-indigo-400">AI</span>
           </h1>
           <p className="text-slate-400 text-sm leading-relaxed">
             四柱推命であなたの運命を読み解く
@@ -120,16 +119,9 @@ export default function Home() {
         </section>
       )}
 
-      {/* Compatibility section */}
-      <section className="max-w-2xl mx-auto px-4 pb-20">
-        <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-xl">
-          <CompatibilitySection selfInput={input} />
-        </div>
-      </section>
-
       {/* Footer */}
       <footer className="text-center py-8 text-slate-600 text-xs border-t border-slate-800">
-        © 2026 ikkun占い — 四柱推命 AI診断
+        © 2026 uranAI — 四柱推命 AI診断
       </footer>
     </main>
   );
