@@ -19,8 +19,8 @@ const AXIS_COLORS: Record<string, string> = {
 };
 
 function RadarChart({ scores }: { scores: FortuneSummary["scores"] }) {
-  const cx = 120;
-  const cy = 120;
+  const cx = 160;
+  const cy = 155;
   const R = 90;
   const n = AXES.length;
 
@@ -44,7 +44,7 @@ function RadarChart({ scores }: { scores: FortuneSummary["scores"] }) {
 
   const scorePolygon = scorePoints.map((p) => `${p.x},${p.y}`).join(" ");
 
-  const labelOffset = 22;
+  const labelOffset = 28;
   const labelPoints = AXES.map((label, i) => {
     const angle = angleOf(i);
     return {
@@ -57,7 +57,7 @@ function RadarChart({ scores }: { scores: FortuneSummary["scores"] }) {
   });
 
   return (
-    <svg viewBox="0 0 240 240" className="w-full max-w-[260px] mx-auto">
+    <svg viewBox="0 0 320 310" className="w-full max-w-[320px] mx-auto">
       {/* グリッド */}
       {gridLevels.map((level) => {
         const pts = AXES.map((_, i) => {
@@ -111,24 +111,24 @@ function RadarChart({ scores }: { scores: FortuneSummary["scores"] }) {
       {/* ラベル */}
       {labelPoints.map(({ label, x, y, score, color }) => {
         const textAnchor =
-          x < cx - 4 ? "end" : x > cx + 4 ? "start" : "middle";
+          x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";
         return (
           <g key={label}>
             <text
               x={x}
-              y={y - 5}
+              y={y - 6}
               textAnchor={textAnchor}
-              fontSize="9"
+              fontSize="10"
               fill={color}
-              fontWeight="600"
+              fontWeight="700"
             >
               {label}
             </text>
             <text
               x={x}
-              y={y + 7}
+              y={y + 8}
               textAnchor={textAnchor}
-              fontSize="10"
+              fontSize="11"
               fill="white"
               fontWeight="700"
             >
