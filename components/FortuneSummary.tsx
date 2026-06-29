@@ -104,7 +104,7 @@ export default function FortuneSummaryCard({ summary, userName }: Props) {
   const s = summary.scores;
 
   return (
-    <div className="rounded-2xl border border-violet-500/20 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50 fade-in">
+    <div className="print-no-break rounded-2xl border border-violet-500/20 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50 fade-in">
       {/* キャッチフレーズ */}
       <div className="text-center mb-6">
         <p className="text-violet-400 text-xs tracking-widest uppercase mb-2">Your Destiny</p>

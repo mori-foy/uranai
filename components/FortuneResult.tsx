@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FortuneItem } from "@/lib/types";
 import { FORTUNE_GROUPS } from "@/lib/constants";
-import ShareButtons from "./ShareButtons";
+
 
 interface Props {
   items: FortuneItem[];
@@ -42,7 +42,7 @@ function ItemCard({ item, s, blurred = false }: {
   blurred?: boolean;
 }) {
   return (
-    <div className={`rounded-xl p-4 border ${s.border} ${s.cardBg} backdrop-blur ${blurred ? "blur-sm select-none pointer-events-none" : ""}`}>
+    <div className={`print-no-break rounded-xl p-4 border ${s.border} ${s.cardBg} backdrop-blur ${blurred ? "blur-sm select-none pointer-events-none" : ""}`}>
       <div className="flex items-center gap-2 mb-2">
         <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${s.badge} ${s.badgeText}`}>
           {item.number}
@@ -92,7 +92,7 @@ export default function FortuneResult({ items, userName, revealed, onReveal, cat
           {groupedAll.map(({ label, items: groupItems }) => {
             const s = GROUP_STYLE[label] ?? DEFAULT_STYLE;
             return (
-              <section key={label} className="mb-8">
+              <section key={label} className="print-page-break mb-8">
                 <h3 className={`text-sm font-bold ${s.heading} mb-3 flex items-center gap-2`}>
                   <span className={`w-1 h-4 rounded-full ${s.bar} inline-block`} />
                   <span className="text-base leading-none">{s.icon}</span>
@@ -106,9 +106,7 @@ export default function FortuneResult({ items, userName, revealed, onReveal, cat
               </section>
             );
           })}
-          <div className="fade-in pt-4 border-t border-white/10">
-            <ShareButtons userName={userName} catchphrase={catchphrase} />
-          </div>
+
         </div>
       ) : (
         /* 未解放：無料分 + チラ見せ + ボタン */
@@ -125,7 +123,7 @@ export default function FortuneResult({ items, userName, revealed, onReveal, cat
                 </h3>
                 <div className="space-y-2.5">
                   {groupItems.map((item) => (
-                    <ItemCard key={item.number} item={item} s={peekStyle} />
+                    <ItemCard key={item.number} item={item} s={s} />
                   ))}
                 </div>
               </section>

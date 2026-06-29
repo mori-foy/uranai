@@ -33,7 +33,7 @@ function getDays(year: string, month: string) {
 
 const labelClass = "block text-violet-300 text-xs font-semibold mb-1.5 tracking-wide uppercase";
 const fieldClass =
-  "w-full min-w-0 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition placeholder:text-slate-600";
+  "w-full min-w-0 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-slate-100 text-base sm:text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition placeholder:text-slate-600";
 
 export default function FortuneForm({ input, onChange, onSubmit, loading }: Props) {
   const days = getDays(input.year, input.month);
@@ -72,9 +72,9 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
               onChange={(e) => update(key as keyof UserInput, e.target.value)}
               className={fieldClass}
             >
-              <option value="">{placeholder}</option>
+              <option value="" style={{ backgroundColor: '#1a0e2e', color: '#e2e8f0' }}>{placeholder}</option>
               {options.map((v) => (
-                <option key={v} value={v}>{label(v)}</option>
+                <option key={v} value={v} style={{ backgroundColor: '#1a0e2e', color: '#e2e8f0' }}>{label(v)}</option>
               ))}
             </select>
           ))}
@@ -96,9 +96,9 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
             }}
             className={fieldClass}
           >
-            <option value="">時</option>
+            <option value="" style={{ backgroundColor: '#1a0e2e', color: '#e2e8f0' }}>時</option>
             {Array.from({ length: 24 }, (_, i) => i).map((h) => (
-              <option key={h} value={String(h).padStart(2, "0")}>
+              <option key={h} value={String(h).padStart(2, "0")} style={{ backgroundColor: '#1a0e2e', color: '#e2e8f0' }}>
                 {String(h).padStart(2, "0")}時
               </option>
             ))}
@@ -111,9 +111,9 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
             }}
             className={fieldClass}
           >
-            <option value="">分</option>
+            <option value="" style={{ backgroundColor: '#1a0e2e', color: '#e2e8f0' }}>分</option>
             {Array.from({ length: 12 }, (_, i) => i * 5).map((m) => (
-              <option key={m} value={String(m).padStart(2, "0")}>
+              <option key={m} value={String(m).padStart(2, "0")} style={{ backgroundColor: '#1a0e2e', color: '#e2e8f0' }}>
                 {String(m).padStart(2, "0")}分
               </option>
             ))}
@@ -151,11 +151,18 @@ export default function FortuneForm({ input, onChange, onSubmit, loading }: Prop
           onChange={(e) => update("birthplace", e.target.value)}
           className={fieldClass}
         >
-          <option value="">都道府県を選択</option>
+          <option value="" style={{ backgroundColor: '#1a0e2e', color: '#e2e8f0' }}>都道府県を選択</option>
           {PREFECTURES.map((p) => (
-            <option key={p} value={p}>{p}</option>
+            <option key={p} value={p} style={{ backgroundColor: '#1a0e2e', color: '#e2e8f0' }}>{p}</option>
           ))}
         </select>
+      </div>
+
+      <div className="flex items-center gap-2 px-1 py-2.5 rounded-lg bg-violet-950/40 border border-violet-500/15">
+        <span className="text-violet-400 text-base shrink-0">🔒</span>
+        <p className="text-slate-400 text-xs leading-relaxed">
+          入力された個人情報はサーバーに保存されません。占い目的のみに使用します。
+        </p>
       </div>
 
       <button

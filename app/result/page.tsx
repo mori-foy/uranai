@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import FortuneResult from "@/components/FortuneResult";
 import FortuneSummaryCard from "@/components/FortuneSummary";
 import CompatibilitySection from "@/components/CompatibilitySection";
-import { FortuneItem, FortuneSummary, UserInput } from "@/lib/types";
+import ExtraFortuneSection from "@/components/ExtraFortuneSection";
+import ExportSection, { SummaryCard } from "@/components/ExportSection";
+import { FortuneItem, FortuneSummary, UserInput, ExtraFortune } from "@/lib/types";
 
 const STEPS = [
   "八字・大運を算出中…",
@@ -30,13 +33,13 @@ function useProgress(active: boolean) {
     let current = 0;
     const tick = () => {
       const remaining = 95 - current;
-      const increment = Math.max(0.3, remaining * 0.025);
+      const increment = Math.max(0.12, remaining * 0.016);
       current = Math.min(95, current + increment);
       setProgress(Math.floor(current));
       setStepIndex(Math.floor((current / 95) * (STEPS.length - 1)));
-      rafRef.current = setTimeout(tick, 120);
+      rafRef.current = setTimeout(tick, 200);
     };
-    rafRef.current = setTimeout(tick, 120);
+    rafRef.current = setTimeout(tick, 200);
     return () => { if (rafRef.current) clearTimeout(rafRef.current); };
   }, [active]);
 
@@ -61,6 +64,7 @@ function ResultContent() {
   const [done, setDone] = useState(false);
   const [summary, setSummary] = useState<FortuneSummary | null>(null);
   const [result, setResult] = useState<FortuneItem[] | null>(null);
+  const [extra, setExtra] = useState<ExtraFortune | null>(null);
   const [error, setError] = useState("");
   const [revealed, setRevealed] = useState(false);
   const compatRef = useRef<HTMLDivElement>(null);
@@ -88,6 +92,7 @@ function ResultContent() {
           setLoading(false);
           setSummary(data.summary ?? null);
           setResult(data.items);
+          setExtra(data.extra ?? null);
         }
       } catch {
         setError("通信エラーが発生しました。もう一度お試しください。");
@@ -105,7 +110,7 @@ function ResultContent() {
 
   return (
     <>
-      <AnimatedBackground />
+      <div className="no-print"><AnimatedBackground /></div>
       <main className="relative z-10 min-h-screen">
         {/* ヘッダー */}
         <header className="pt-12 pb-6 px-4 text-center">
@@ -115,10 +120,19 @@ function ResultContent() {
           >
             ← uranAI に戻る
           </button>
-          <h1 className="text-3xl font-bold logo-glow">
-            <span className="text-violet-300">uran</span>
-            <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">AI</span>
-          </h1>
+          <div className="flex justify-center logo-glow">
+            <Image
+              src="/logo.png"
+              alt="uranAI"
+              width={160}
+              height={60}
+              priority
+              style={{
+                filter: "invert(1) hue-rotate(180deg) brightness(2) saturate(1.2)",
+                height: "auto",
+              }}
+            />
+          </div>
         </header>
 
         <div className="max-w-2xl mx-auto px-4 pb-20 space-y-6">
@@ -174,7 +188,12 @@ function ResultContent() {
           )}
 
           {result && !loading && (
-            <>
+            <div className="personal-results-wrapper space-y-6">
+              {/* サマリーカード（印刷時のみ・1ページ目） */}
+              <div className="print-summary-card">
+                {summary && <SummaryCard userName={input.name} summary={summary} extra={extra} />}
+              </div>
+
               {/* サマリーカード（レーダーチャート + キャッチフレーズ） */}
               {summary && (
                 <FortuneSummaryCard summary={summary} userName={input.name} />
@@ -190,19 +209,32 @@ function ResultContent() {
                   catchphrase={summary?.catchphrase}
                 />
               </div>
-            </>
+
+              {/* 解放後の追加コンテンツ */}
+              {revealed && extra && (
+                <ExtraFortuneSection extra={extra} userName={input.name} catchphrase={summary?.catchphrase} />
+              )}
+
+              {revealed && (
+                <ExportSection userName={input.name} summary={summary} extra={extra} />
+              )}
+            </div>
           )}
 
           {/* 相性診断（解放後） */}
           {revealed && (
-            <div ref={compatRef} className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50 fade-in">
+            <div ref={compatRef} className="compat-section rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 shadow-2xl shadow-violet-950/50 fade-in">
               <CompatibilitySection selfInput={input} catchphrase={summary?.catchphrase} />
             </div>
           )}
         </div>
 
-        <footer className="text-center py-10 text-slate-600 text-xs">
-          © 2026 uranAI — 四柱推命 AI診断
+        <footer className="text-center py-10 text-slate-600 text-xs space-y-2">
+          <div className="flex justify-center gap-4">
+            <a href="/tokushoho" className="hover:text-slate-400 transition-colors">特定商取引法に基づく表記</a>
+            <a href="/privacy" className="hover:text-slate-400 transition-colors">プライバシーポリシー</a>
+          </div>
+          <p>© 2026 uranAI — 四柱推命 AI診断</p>
         </footer>
       </main>
     </>

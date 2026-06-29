@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import FortuneForm from "@/components/FortuneForm";
+import { trackEvent } from "@/components/GoogleAnalytics";
 import { UserInput } from "@/lib/types";
 
 const EMPTY_INPUT: UserInput = {
@@ -21,6 +23,7 @@ export default function Home() {
   const router = useRouter();
 
   const handleSubmit = () => {
+    trackEvent("start_diagnosis");
     const params = new URLSearchParams({
       name: input.name,
       year: input.year,
@@ -42,12 +45,19 @@ export default function Home() {
           <p className="text-violet-400 tracking-[0.4em] text-xs mb-4 font-medium uppercase">
             Four Pillars of Destiny · AI
           </p>
-          <h1 className="text-5xl sm:text-6xl font-bold mb-4 tracking-tight logo-glow">
-            <span className="text-violet-300">uran</span>
-            <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
-              AI
-            </span>
-          </h1>
+          <div className="flex justify-center mb-4 logo-glow">
+            <Image
+              src="/logo.png"
+              alt="uranAI"
+              width={240}
+              height={90}
+              priority
+              style={{
+                filter: "invert(1) hue-rotate(180deg) brightness(2) saturate(1.2)",
+                height: "auto",
+              }}
+            />
+          </div>
           <p className="text-slate-400 text-sm leading-relaxed max-w-xs mx-auto">
             四柱推命 × AI で、あなたの命式を
             <br />
@@ -75,8 +85,12 @@ export default function Home() {
           </div>
         </section>
 
-        <footer className="text-center py-10 text-slate-600 text-xs">
-          © 2026 uranAI — 四柱推命 AI診断
+        <footer className="text-center pb-10 text-slate-600 text-xs space-y-2">
+          <div className="flex justify-center gap-4">
+            <a href="/tokushoho" className="hover:text-slate-400 transition-colors">特定商取引法に基づく表記</a>
+            <a href="/privacy" className="hover:text-slate-400 transition-colors">プライバシーポリシー</a>
+          </div>
+          <p>© 2026 uranAI — 四柱推命 AI診断</p>
         </footer>
       </main>
     </>

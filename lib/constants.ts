@@ -1,4 +1,4 @@
-export const SHARE_HASHTAG = "#uranAI";
+export const SHARE_HASHTAG = "#uranAI #四柱推命 #AI占い";
 
 export const FORTUNE_GROUPS = [
   { label: "基本命式", range: [1, 3] },

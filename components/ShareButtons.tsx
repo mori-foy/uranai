@@ -15,7 +15,7 @@ export default function ShareButtons({ userName, catchphrase }: Props) {
     : `${userName}さんの四柱推命診断結果 ${SHARE_HASHTAG}`;
 
   const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(siteUrl)}`;
-  const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(siteUrl)}&text=${encodeURIComponent(shareText)}`;
+  const lineUrl = `https://line.me/R/share?text=${encodeURIComponent(shareText + "\n" + siteUrl)}`;
 
   const copyInstagram = () => {
     navigator.clipboard.writeText(`${shareText}\n${siteUrl}`).then(() => {
